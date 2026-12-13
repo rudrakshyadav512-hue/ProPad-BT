@@ -21,6 +21,8 @@ jobs:
         run: |
           unzip -o android_bt_gamepad.zip
           cd android_bt_gamepad
+          printf "android.useAndroidX=true\nandroid.nonTransitiveRClass=true\n" > gradle.properties
+          grep -q "INTERNET" app/src/main/AndroidManifest.xml || sed -i 's|android.permission.VIBRATE" />|android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.INTERNET" />|' app/src/main/AndroidManifest.xml
           gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
