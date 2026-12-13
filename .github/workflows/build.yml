@@ -1,0 +1,38 @@
+name: Build ProPad BT APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Unzip Latest and Build APK
+        run: |
+          ZIP_FILE=$(git log --name-only --pretty=format: -- '*.zip' | grep -m 1 '\.zip$')
+          echo "Building from: $ZIP_FILE"
+          rm -rf android_bt_gamepad
+          unzip -o "$ZIP_FILE"
+          cd android_bt_gamepad
+          printf "android.useAndroidX=true\nandroid.nonTransitiveRClass=true\n" > gradle.properties
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProPad-BT-APK
+          path: android_bt_gamepad/app/build/outputs/apk/debug/app-debug.apk
